@@ -33,21 +33,35 @@
     return sarr;
 }
 
+id_seeded := false;
+
 #scope_export hex_gen :: (count: int) -> string {
-    arr: [..] u8;
-    defer array_free(arr);
-    r: Random_State;
-    instant, error := timestamp_now();
-    assert(error.kind == .NONE);
-    random_seed(*r, xx instant.nanoseconds);
-    for 1..count {
-        w: u8 = xx random_get_within_range(*r, 1, 36);
-        if w <= 10 {
-            w += 47;
-        } else {
-            w += 86;
-        }
-        array_add(*arr, w);
+    // arr: [..] u8;
+    // defer array_free(arr);
+    // r: Random_State;
+    // instant, error := timestamp_now();
+    // assert(error.kind == .NONE);
+    // random_seed(*r, xx instant.nanoseconds);
+    // for 1..count {
+    //     w: u8 = xx random_get_within_range(*r, 1, 36);
+    //     if w <= 10 {
+    //         w += 47;
+    //     } else {
+    //         w += 86;
+    //     }
+    //     array_add(*arr, w);
+    // }
+    // return to_string(arr);
+    if !id_seeded {
+        instant, error := timestamp_now();
+        assert(error.kind == .NONE);
+        random_seed(xx instant.nanoseconds);
+        id_seeded = true;
     }
-    return to_string(arr);
+    charset :: "0123456789abcdefghijklmnopqrstuvwxyz";
+    result := alloc_string(count);
+    for 0..count - 1 {
+        result[it] = charset[random_get() % charset.count];
+    }
+    return result;
 }
