@@ -19,17 +19,17 @@
 
     pdir: *DIR = opendir(to_c_string(path));
     if (!pdir) {
-        print("[Error] Failed parsing tasks folder\n");
+        print("[Error] Task folder not found in current project root.\n");
         exit(1);
     }
-    entry: *dirent = readdir(pdir);
-    while entry != null {
-        s: string = to_string(entry.d_name);
-        entry = readdir(pdir);
+    while true {
+        entry := readdir(pdir);
+        if !entry break;
+        s: string = to_string(entry.d_name.data);
         if s == "." || s == ".." continue;
-        array_add(*sarr, s);
+        array_add(*sarr, copy_string(s));
     }
-
+    closedir(pdir);
     return sarr;
 }
 
