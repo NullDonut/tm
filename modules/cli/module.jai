@@ -82,7 +82,7 @@ CMD_SHOW_INFO :: false;
     for 2..args.count - 1 {
         print("Adding task: %\n", args[it]);
         id := task_new_id();
-        if id.count {
+        if id.count == 0 {
             print("[Error] Could not generate a unique task id");
             exit(1);
         }
