@@ -34,24 +34,52 @@ Find_Result :: struct {
     common_chars_count: int;
 }
 
+TASKS_ROOT: string;
 
-task_add :: (id: string, content: string, status: Task_Status = Task_Status.TASK_UNCOMPLETED) {
+task_find_root :: () -> bool {
+    prefix := "";
+    for 0..31 { //30 retries to find is a arbitary num :0
+        candidate := tprint("%tasks", prefix);
+        if is_directory(candidate) {
+            TASKS_ROOT = copy_string(candidate);
+            return true;
+        }
+        prefix = tprint("%../", prefix);
+    }
+    return false;
+}
+
+task_new_id :: () -> string {
+    for 1..100 { //100 retries again arbitary wil define it in future
+        id := hex_gen(6);
+        if !is_directory(tprint("%/%", TASKS_ROOT, id)) return id;
+        free(id);
+    }
+    return "";
+}
+
+task_add :: (id: string, content: string, status: Task_Status = Task_Status.TASK_UNCOMPLETED) -> bool {
+    // folder_name := tprint("./tasks/%", id);
+    // main_file_name := tprint("%/main.md", folder_name);
+    // make_directory_if_it_does_not_exist(folder_name, recursive = true);
+    // fp, ok := file_open(main_file_name, for_writing = true, log_errors = true);
+    // assert(ok);
+    // defer file_close(*fp);
+    // assert(file_write(*fp, content));
+    folder := tprint("%/%", TASKS_ROOT, id);
+    if !make_directory_if_it_does_not_exist(folder) return false;
+    main_file := tprint("%/main.md", folder);
+    if !write_entire_file(main_file, content) return false;
     array_add(*task_array, Task.{ id, content, status });
-    folder_name := tprint("./tasks/%", id);
-    main_file_name := tprint("%/main.md", folder_name);
-    make_directory_if_it_does_not_exist(folder_name, recursive = true);
-    print("%\n", main_file_name);
-    fp, ok := file_open(main_file_name, for_writing = true, log_errors = true);
-    assert(ok);
-    defer file_close(*fp);
-    assert(file_write(*fp, content));
+    print("%\n", main_file);
+    return true;
 }
 
 task_find :: (input_id: string) -> Find_Result {
     ft: Find_Result;
-    defer array_add(*ft.idx_possibles);
+    if input_id.count == 0 return ft;
     for task_array {
-        if slice(it.id, 0, input_id.count) == input_id {
+        if begins_with(it.id, input_id) {
             array_add(*ft.idx_possibles, it_index);
         }
     }
@@ -159,22 +187,18 @@ task_string_to_status :: (s: string) -> Task_Status {
 
 
 task_load :: () {
-    t: Task;
-    dirs_in_save := directory_parsing("tasks");
+    dirs_in_save := directory_parsing(TASKS_ROOT);
     cmd_info("Tasks list: %\n", dirs_in_save);
     for dirs_in_save {
-        id := it;
-        folder_name := tprint("./tasks/%", id);
-        main_file_name := tprint("%/main.md", folder_name);
-        fp, ok := file_open(main_file_name, for_writing = false, log_errors = true);
-        assert(ok);
-        defer file_close(*fp);
-        rest, read_ok := read_entire_file(fp);
-        assert(read_ok);
-        t = .{
-            id, rest, .TASK_UNCOMPLETED
-        };
-        array_add(*task_array, t);
+        main_file_name := tprint("%/%/main.md", TASKS_ROOT, it);
+        if !file_exists(main_file_name) continue;
+        rest, ok := read_entire_file(main_file_name);
+        if !ok {
+            print("[WARN] Could not read %\n", main_file_name);
+            continue;
+        }
+
+        array_add(*task_array, Task.{ it, rest, .TASK_UNCOMPLETED});
     }
     cmd_info("Loaded tasks folders successfully.\n");
 }

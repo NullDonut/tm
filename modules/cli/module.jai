@@ -1,25 +1,27 @@
 #import "Basic";
 #import "task";
-#import "id";
+#import "File";
+#import "File_Utilities";
 
 
 CMD_SHOW_INFO :: false;
 
 // Functions declartions and implementations
-#scope_file cmd_help :: () {
+#scope_file cmd_help :: (code: s32 = 0) {
     print("tm-Task manager\t\tv0.0.1\n");
     print("Usage:\n");
+    print("    tm init\n");
     print("    tm add task1 task2 task3\n");
     print("    tm remove <id>\n");
     print("    tm show <id>\n");
     print("    tm list\n");
-    exit(0);
+    exit(code);
 }
 
 #scope_export cmd_info :: (format_string: string, a: ..Any) {
     if CMD_SHOW_INFO {
         frm_str := tprint("[INFO] %", format_string);
-        print(frm_str, a);
+        print(frm_str, ..a);
     }
 }
 
@@ -28,17 +30,47 @@ CMD_SHOW_INFO :: false;
         cmd_help();
     }
     main_command_flag := args[1];
-    if main_command_flag == "add" {
-        cmd_add(args);
-    } else if main_command_flag == "list" {
-        cmd_list();
-    } else if main_command_flag == "show" {
-        cmd_show(args);
-    } else if main_command_flag == "remove" {
-        cmd_remove(args);
-    } else {
+    if main_command_flag == "init" {
+        cmd_init();
+        return;
+    }
+    if main_command_flag == "help" {
         cmd_help();
     }
+
+    if main_command_flag == "add" || main_command_flag == "list" || main_command_flag == "show" || main_command_flag == "remove" {
+        if !task_find_root() {
+            print("[Error] No tasks folder found.Run 'tm init' first.");
+            exit(1);
+        }
+        task_load();
+        if main_command_flag == "add" {
+            cmd_add(args);
+        } else if main_command_flag == "list" {
+            cmd_list();
+        } else if main_command_flag == "show" {
+            cmd_show(args);
+        } else if main_command_flag == "remove" {
+            cmd_remove(args);
+        }
+        return;
+    }
+    print("[Error] Unknown command: %", main_command_flag);
+    cmd_help(1);
+}
+
+#scope_file cmd_init :: () {
+    if is_directory("tasks") {
+        print("Already initialized: ./tasks\n");
+        return;
+    }
+    if !make_directory_if_it_does_not_exist("tasks") {
+        print("[ERROR] Could not create ./tasks");
+        exit(1);
+    }
+    cmd_info("%\n\n", "Init mode");
+    print("Initialized empty task folder in ./tasks \n");
+    print("\n");
 }
 
 #scope_file cmd_add :: (args: [] string) {
@@ -49,7 +81,15 @@ CMD_SHOW_INFO :: false;
     cmd_info("%\n\n", "Add mode");
     for 2..args.count - 1 {
         print("Adding task: %\n", args[it]);
-        task_add(hex_gen(6), args[it]);
+        id := task_new_id();
+        if id.count {
+            print("[Error] Could not generate a unique task id");
+            exit(1);
+        }
+        if !task_add(id, args[it]) {
+            print("[Error] Could not write task (root='%)", TASKS_ROOT);
+            exit(1);
+        }
     }
     print("\n");
 }
