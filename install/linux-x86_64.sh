@@ -4,7 +4,7 @@ set -eu
 
 REPO="Nulldonut/tm"
 VERSION="v0.0.1"
-ASSET="tm-v0.0.1-x64-linux"
+ASSET="tm-v0.0.1-linux-x86_64"
 BINARY="tm"
 INSTALL_DIR="$HOME/.local/bin"
 

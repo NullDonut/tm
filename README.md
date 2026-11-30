@@ -35,8 +35,11 @@ tm help
 Download the binary for your system from the releases page and give it executable permissions.
 ```bash
 chmod +x tm-v0.0.1-linux-x64
-./tm-v0.0.1-linux-x64 //In your project directory
+./tm-v0.0.1-linux-x86_64 //In your project directory
 ```
+
+### Note
+Installation scripts that are in beta are also available are in install/ folder and still under development.Just install those scripts in your system and run them with ```./<filename>```
 
 ## Extra References
 
