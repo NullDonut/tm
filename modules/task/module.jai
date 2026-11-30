@@ -121,10 +121,12 @@ task_remove :: (s: string) {
     ft: Find_Result = task_find(s);
     if (ft.status == .FOUND) {
         id := task_array[ft.idx].id;
-        folder_name := tprint("./tasks/%", id);
-        ok := delete_directory_tree(folder_name);
-        assert(ok);
-        print("Successfully deleted item with id:% \n", id);
+        folder_name := tprint("%/%", TASKS_ROOT, id);
+        if !delete_directory_tree(folder_name) {
+            print("[ERROR] Could not delete %\n", folder_name);
+            exit(1);
+        }
+        print("Successfully deleted item with id: % \n", id);
     } else if (ft.status == .AMBIGUOS) {
         print("Multiple elements found from the prefix.\n");
         for ft.idx_possibles {
@@ -153,8 +155,9 @@ task_individual_list :: (it: int, color_count: int) {
     SPACES := 20;
     SPACES -= ele.id.count;
     print("[");
-    coloured_slice: string = slice(ele.id, 0, color_count);
-    uncoloured_slice: string = slice(ele.id, color_count, ele.id.count - color_count + 1);
+    cc := min(color_count, ele.id.count);
+    coloured_slice: string = slice(ele.id, 0, cc);
+    uncoloured_slice: string = slice(ele.id, cc, ele.id.count - cc);
     print_color("%", coloured_slice, color = .GREEN, style = .BOLD);
     print("%", uncoloured_slice);
     print("]");
@@ -198,7 +201,7 @@ task_load :: () {
             continue;
         }
 
-        array_add(*task_array, Task.{ it, rest, .TASK_UNCOMPLETED});
+        array_add(*task_array, Task.{ it, rest, .TASK_UNCOMPLETED });
     }
     cmd_info("Loaded tasks folders successfully.\n");
 }

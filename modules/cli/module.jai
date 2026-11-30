@@ -40,7 +40,7 @@ CMD_SHOW_INFO :: false;
 
     if main_command_flag == "add" || main_command_flag == "list" || main_command_flag == "show" || main_command_flag == "remove" {
         if !task_find_root() {
-            print("[Error] No tasks folder found.Run 'tm init' first.");
+            print("[Error] No tasks folder found.Run 'tm init' first.\n");
             exit(1);
         }
         task_load();
@@ -55,7 +55,7 @@ CMD_SHOW_INFO :: false;
         }
         return;
     }
-    print("[Error] Unknown command: %", main_command_flag);
+    print("[Error] Unknown command: %\n", main_command_flag);
     cmd_help(1);
 }
 
@@ -65,7 +65,7 @@ CMD_SHOW_INFO :: false;
         return;
     }
     if !make_directory_if_it_does_not_exist("tasks") {
-        print("[ERROR] Could not create ./tasks");
+        print("[ERROR] Could not create ./tasks\n");
         exit(1);
     }
     cmd_info("%\n\n", "Init mode");
@@ -83,11 +83,11 @@ CMD_SHOW_INFO :: false;
         print("Adding task: %\n", args[it]);
         id := task_new_id();
         if id.count == 0 {
-            print("[Error] Could not generate a unique task id");
+            print("[Error] Could not generate a unique task id\n");
             exit(1);
         }
         if !task_add(id, args[it]) {
-            print("[Error] Could not write task (root='%)", TASKS_ROOT);
+            print("[Error] Could not write task (root='%)\n", TASKS_ROOT);
             exit(1);
         }
     }
