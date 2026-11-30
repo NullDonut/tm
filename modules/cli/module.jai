@@ -40,7 +40,7 @@ CMD_SHOW_INFO :: false;
 
     if main_command_flag == "add" || main_command_flag == "list" || main_command_flag == "show" || main_command_flag == "remove" {
         if !task_find_root() {
-            print("[Error] No tasks folder found.Run 'tm init' first.\n");
+            print("[Error] No tasks folder found. Run 'tm init' first.\n");
             exit(1);
         }
         task_load();
@@ -87,7 +87,7 @@ CMD_SHOW_INFO :: false;
             exit(1);
         }
         if !task_add(id, args[it]) {
-            print("[Error] Could not write task (root='%)\n", TASKS_ROOT);
+            print("[Error] Could not write task (root='%')\n", TASKS_ROOT);
             exit(1);
         }
     }
