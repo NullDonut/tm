@@ -10,3 +10,6 @@ But if I built it would be a massive leap like i can store descriptions and tags
 Idk i like this task management idea like a tasks but local and project based and goes around with you (GIT). Yeah i can use it as an alternative to github issues and stuff , i find it very complex .(I am a dumb child).
 
 Lol, Wem will i add more stuff in it cause my final exams are going around now a days and i gotta study,bye ig :;
+
+## Nov 29
+A small update that new version is released v0.0.2 with many bugs fixes and new installation scripts for easier installations.I am not more backgroud will add soon,my exams are going on I am a bit busy.
