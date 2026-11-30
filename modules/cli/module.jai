@@ -34,7 +34,7 @@ CMD_SHOW_INFO :: false;
         cmd_init();
         return;
     }
-    if main_command_flag == "help" {
+    if main_command_flag == "help" || main_command_flag == "-h" || main_command_flag == "--help" {
         cmd_help();
     }
 
@@ -76,7 +76,7 @@ CMD_SHOW_INFO :: false;
 #scope_file cmd_add :: (args: [] string) {
     if (args.count < 3) {
         print("[ERROR] Insufficient arguments\n");
-        return;
+        exit(1);
     }
     cmd_info("%\n\n", "Add mode");
     for 2..args.count - 1 {
