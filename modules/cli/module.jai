@@ -8,7 +8,7 @@ CMD_SHOW_INFO :: false;
 
 // Functions declartions and implementations
 #scope_file cmd_help :: (code: s32 = 0) {
-    print("tm-Task manager\t\tv0.0.2\n\n");
+    print("tm-Task manager\t\tv0.0.3\n\n");
     print("Usage:\n");
     print("    tm init\n");
     print("    tm add task1 task2 task3\n");
