@@ -5,6 +5,8 @@
 #import "String";
 #import "File_Utilities";
 #import "Print_Color";
+#import "Extensions/Io";
+#import "POSIX";
 
 // Structs and Enums
 Task_Status :: enum {
@@ -58,14 +60,46 @@ task_new_id :: () -> string {
     return "";
 }
 
+task_edit :: (id: string) {
+    ft: Find_Result = task_find(id);
+    if (ft.status == .FOUND) {
+        ele: Task = task_array[ft.idx];
+        id := ele.id;
+        // print("% \n", filePath);
+        // editor := "nvim";
+        // env := c_getenv("EDITOR");
+        // if env == null {
+        //     editor = to_string(env);
+        // }
+        // print("% \n", to_string(env));
+        // command := tprint("% %", editor, filePath);
+        // status := system(temp_c_string(command));
+        // print("Editor Status: %", status);
+
+        buffer: [256] u8;
+        print("Enter the new update.\n\n");
+        print("> ");
+        buf, ok := cus_read_line(buffer);
+        if !ok {
+            return;
+        }
+        cmd_info("New Info: % \n", buf);
+        print("\n");
+        task_remove(id, false);
+        task_add(id, buf);
+
+    } else if (ft.status == .AMBIGUOS) {
+        print("Multiple elements found from the prefix.\n");
+        for ft.idx_possibles {
+            task_individual_list(it, ft.common_chars_count);
+        }
+        print("Please use more accurate prefix\n");
+    } else {
+        print("Not found\n");
+    }
+}
+
 task_add :: (id: string, content: string, status: Task_Status = Task_Status.TASK_UNCOMPLETED) -> bool {
-    // folder_name := tprint("./tasks/%", id);
-    // main_file_name := tprint("%/main.md", folder_name);
-    // make_directory_if_it_does_not_exist(folder_name, recursive = true);
-    // fp, ok := file_open(main_file_name, for_writing = true, log_errors = true);
-    // assert(ok);
-    // defer file_close(*fp);
-    // assert(file_write(*fp, content));
     folder := tprint("%/%", TASKS_ROOT, id);
     if !make_directory_if_it_does_not_exist(folder) return false;
     main_file := tprint("%/main.md", folder);
@@ -117,7 +151,7 @@ task_show :: (s: string) {
     }
 }
 
-task_remove :: (s: string) {
+task_remove :: (s: string, show_logs: bool = true) {
     ft: Find_Result = task_find(s);
     if (ft.status == .FOUND) {
         id := task_array[ft.idx].id;
@@ -126,7 +160,9 @@ task_remove :: (s: string) {
             print("[ERROR] Could not delete %\n", folder_name);
             exit(1);
         }
-        print("Successfully deleted item with id: % \n", id);
+        if (show_logs) {
+            print("Successfully deleted item with id: % \n", id);
+        }
     } else if (ft.status == .AMBIGUOS) {
         print("Multiple elements found from the prefix.\n");
         for ft.idx_possibles {

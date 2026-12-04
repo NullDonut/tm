@@ -2,6 +2,7 @@
 #import "Basic";
 #import "POSIX";
 #import "Random";
+#import "Extensions/Io";
 
 // Time function could be used later on
 
@@ -64,4 +65,18 @@ id_seeded := false;
         result[it] = charset[random_get() % charset.count];
     }
     return result;
+}
+
+// Custom Read line
+#scope_export cus_read_line :: (buffer: [] u8) -> string, bool {
+    n := c_read(0, buffer.data, cast(u64) buffer.count);
+    if n <= 0 {
+        return "", false;
+    }
+
+    line: string;
+    line.data = buffer.data;
+    line.count = n;
+    if line[line.count - 1] == #char "\n" line.count -= 1;
+    return line, true;
 }

@@ -8,13 +8,14 @@ CMD_SHOW_INFO :: false;
 
 // Functions declartions and implementations
 #scope_file cmd_help :: (code: s32 = 0) {
-    print("tm-Task manager\t\tv0.0.2\n");
+    print("tm-Task manager\t\tv0.0.2\n\n");
     print("Usage:\n");
     print("    tm init\n");
     print("    tm add task1 task2 task3\n");
     print("    tm remove <id>\n");
     print("    tm show <id>\n");
     print("    tm list\n");
+    print("    tm edit <id>\n");
     exit(code);
 }
 
@@ -29,33 +30,35 @@ CMD_SHOW_INFO :: false;
     if args.count <= 1 {
         cmd_help();
     }
-    main_command_flag := args[1];
-    if main_command_flag == "init" {
+    mcf := args[1]; //main_command_flag
+    if mcf == "init" {
         cmd_init();
         return;
     }
-    if main_command_flag == "help" || main_command_flag == "-h" || main_command_flag == "--help" {
+    if mcf == "help" || mcf == "-h" || mcf == "--help" {
         cmd_help();
     }
 
-    if main_command_flag == "add" || main_command_flag == "list" || main_command_flag == "show" || main_command_flag == "remove" {
+    if mcf == "add" || mcf == "list" || mcf == "show" || mcf == "remove" || mcf == "edit" {
         if !task_find_root() {
             print("[Error] No tasks folder found. Run 'tm init' first.\n");
             exit(1);
         }
         task_load();
-        if main_command_flag == "add" {
+        if mcf == "add" {
             cmd_add(args);
-        } else if main_command_flag == "list" {
+        } else if mcf == "list" {
             cmd_list();
-        } else if main_command_flag == "show" {
+        } else if mcf == "show" {
             cmd_show(args);
-        } else if main_command_flag == "remove" {
+        } else if mcf == "remove" {
             cmd_remove(args);
+        } else if mcf == "edit" {
+            cmd_edit(args);
         }
         return;
     }
-    print("[Error] Unknown command: %\n", main_command_flag);
+    print("[Error] Unknown command: %\n", mcf);
     cmd_help(1);
 }
 
@@ -91,7 +94,6 @@ CMD_SHOW_INFO :: false;
             exit(1);
         }
     }
-    print("\n");
 }
 
 #scope_file cmd_show :: (args: [] string) {
@@ -102,6 +104,16 @@ CMD_SHOW_INFO :: false;
     cmd_info("%\n", "Show mode");
     id: string = args[2];
     task_show(id);
+}
+
+#scope_file cmd_edit :: (args: [] string) {
+    if args.count < 3 {
+        print("[ERROR] Insufficient arguments\n");
+        return;
+    }
+    cmd_info("%\n", "Edit mode");
+    id: string = args[2];
+    task_edit(id);
 }
 
 #scope_file cmd_remove :: (args: [] string) {
@@ -117,5 +129,4 @@ CMD_SHOW_INFO :: false;
 #scope_file cmd_list :: () {
     cmd_info("%\n\n", "List mode");
     task_list();
-    print("\n");
 }
