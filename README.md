@@ -72,8 +72,8 @@ tm help
 
 Download the binary for your system from the [releases page](https://github.com/Nulldonut/tm/releases), then:
 ```bash
-chmod +x tm-v0.0.2-linux-x86_64
-mv tm-v0.0.2-linux-x86_64 ~/.local/bin/tm
+chmod +x tm-v0.0.3-linux-x86_64
+mv tm-v0.0.3-linux-x86_64 ~/.local/bin/tm
 ```
 
 ### Getting started
