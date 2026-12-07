@@ -1,6 +1,7 @@
 #import "Extensions/Time";
 #import "Basic";
 #import "POSIX";
+Posix :: #import "POSIX";
 #import "Random";
 #import "Extensions/Io";
 
@@ -69,7 +70,7 @@ id_seeded := false;
 
 // Custom Read line
 #scope_export cus_read_line :: (buffer: [] u8) -> string, bool {
-    n := c_read(0, buffer.data, cast(u64) buffer.count);
+    n := Posix.read(0, buffer.data, cast(u64) buffer.count);
     if n <= 0 {
         return "", false;
     }
@@ -79,4 +80,6 @@ id_seeded := false;
     line.count = n;
     if line[line.count - 1] == #char "\n" line.count -= 1;
     return line, true;
+
+
 }
