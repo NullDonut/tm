@@ -10,7 +10,6 @@
 Task_Status :: enum {
     TASK_COMPLETED;
     TASK_UNCOMPLETED;
-    TASK_IN_PROGRESS;
 }
 
 Task :: struct {
@@ -205,8 +204,6 @@ task_individual_list :: (it: int, color_count: int) {
 task_status_to_string :: (status: Task_Status) -> string {
     if status == .TASK_COMPLETED {
         return "Completed";
-    } else if status == .TASK_IN_PROGRESS {
-        return "In progress";
     } else {
         return "Pending";
     }
@@ -215,8 +212,6 @@ task_status_to_string :: (status: Task_Status) -> string {
 task_string_to_status :: (s: string) -> Task_Status {
     if s == "Completed" {
         return .TASK_COMPLETED;
-    } else if s == "In progress" {
-        return .TASK_IN_PROGRESS;
     } else {
         return .TASK_UNCOMPLETED;
     }

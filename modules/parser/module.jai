@@ -1,11 +1,19 @@
 #import "Basic";
 #import "File";
 #import "String";
+#import "POSIX";
+#import "task";
 
 Heading_Types :: enum {
     TITLE;
     STATUS;
 }
+
+Data :: struct {
+    title: string;
+    status: Task_Status;
+}
+
 
 main :: () {
     fp, ok := file_open("./test.md");
@@ -36,14 +44,14 @@ parse_lines :: (s: string) {
     data = trim(data);
     if compare_nocase(data, "title") == 0 {
         type = .TITLE;
-        print("Parsing title\n");
     } else if compare_nocase(data, "status") == 0 {
         type = .STATUS;
-        print("Parsing status.\n");
     } else {
         print("Unknown Tag: [%] \n", data);
         return;
     }
+
+    print("Parsed [%] \n", data);
     fields: [..] string;
     defer array_reset(*fields);
 
@@ -58,4 +66,22 @@ parse_lines :: (s: string) {
         array_add(*fields, trim(data));
     }
     print("Fields: % \n", fields);
+    dataa: Data;
+    if type == .STATUS {
+        if fields.count != 1 {
+            print("[STATUS] field can only have one word. [Completed/Uncompleted] \n");
+            return;
+        }
+        if compare_nocase(fields[0], "completed") == 0 {
+            print("Completed.\n");
+            dataa.status = .TASK_COMPLETED;
+        } else if compare_nocase(fields[0], "uncompleted") == 0 {
+            dataa.status = .TASK_UNCOMPLETED;
+            print("Uncompleted.\n");
+        } else {
+            print("Unknown Status [%],defaulting to uncompleted. \n", fields[0]);
+        }
+
+
+    }
 }
