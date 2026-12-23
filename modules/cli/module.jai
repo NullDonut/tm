@@ -65,6 +65,10 @@ cli_handler :: () {
             print("%", Args.help_text(Cli, HELP));
             return;
         }
+        if error.kind == .HELP {
+            print("%", Args.help_text(Cli, HELP));
+            return;
+        }
         Args.report(error);
         return;
     }

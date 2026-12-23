@@ -1,6 +1,6 @@
 cmd :: #import "cli";
 
 
- main :: () {
+main :: () {
     cmd.cli_handler();
 }

@@ -106,6 +106,8 @@ task_add :: (id: string, content: string, status: Task_Status = Task_Status.TASK
     return true;
 }
 
+get_file_array :: () -> [..] Task {}
+
 task_find :: (input_id: string) -> Find_Result {
     ft: Find_Result;
     if input_id.count == 0 return ft;
