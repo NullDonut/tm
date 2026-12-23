@@ -5,6 +5,8 @@
 #import "String";
 #import "File_Utilities";
 #import "Print_Color";
+#import "parser";
+#import "Extensions/Http";
 
 // Structs and Enums
 Task_Status :: enum {
@@ -82,8 +84,13 @@ task_edit :: (id: string) {
         }
         cmd_info("New Info: % \n", buf);
         print("\n");
-        task_remove(id, false);
-        task_add(id, buf);
+
+        // Change stuff
+        if !buf return; // Empty input nothing to change
+        path := tprint("%/%/main.md", TASKS_ROOT, id);
+        data, _ := parse_file(path);
+        task_remove(id);
+        task_add(id, buf, data.status);
 
     } else if (ft.status == .AMBIGUOS) {
         print("Multiple elements found from the prefix.\n");
@@ -96,17 +103,20 @@ task_edit :: (id: string) {
     }
 }
 
-task_add :: (id: string, content: string, status: Task_Status = Task_Status.TASK_UNCOMPLETED) -> bool {
+task_add :: (id: string, title: string, status: Task_Status = Task_Status.TASK_UNCOMPLETED) -> bool {
     folder := tprint("%/%", TASKS_ROOT, id);
     if !make_directory_if_it_does_not_exist(folder) return false;
     main_file := tprint("%/main.md", folder);
+    status_string := "UNCOMPLETED"; // String to add
+    if status == Task_Status.TASK_COMPLETED {
+        status_string = "COMPLETED";
+    }
+    content := tprint("---\nTITLE: %\nSTATUS: %\n---\nAdd stuff here\n", title, status_string);
     if !write_entire_file(main_file, content) return false;
-    array_add(*task_array, Task.{ id, content, status });
+    array_add(*task_array, Task.{ id, title, status });
     print("%\n", main_file);
     return true;
 }
-
-get_file_array :: () -> [..] Task {}
 
 task_find :: (input_id: string) -> Find_Result {
     ft: Find_Result;
@@ -226,13 +236,12 @@ task_load :: () {
     for dirs_in_save {
         main_file_name := tprint("%/%/main.md", TASKS_ROOT, it);
         if !file_exists(main_file_name) continue;
-        rest, ok := read_entire_file(main_file_name);
+        data, ok := parse_file(main_file_name);
         if !ok {
             print("[WARN] Could not read %\n", main_file_name);
             continue;
         }
-
-        array_add(*task_array, Task.{ it, rest, .TASK_UNCOMPLETED });
+        array_add(*task_array, Task.{ it, data.title, data.status });
     }
     cmd_info("Loaded tasks folders successfully.\n");
 }

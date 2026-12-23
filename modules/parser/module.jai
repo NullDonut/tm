@@ -12,11 +12,17 @@ Heading_Types :: enum {
 Data :: struct {
     title: string;
     status: Task_Status;
+    desc_cont: string;
 }
 
-
 main :: () {
-    fp, ok := file_open("./test.md");
+    FILENAME: string = "./test.md";
+    data, _ := parse_file(FILENAME);
+    print("Data : % \n", data);
+}
+
+parse_file :: (filename: string) -> Data, int {
+    fp, ok := file_open(filename);
     if (!ok) {
         print("Failed to open file for parsing");
     }
@@ -24,18 +30,25 @@ main :: () {
     data = trim(data);
     lines := split(data, #char "\n");
     if lines[0] != "---" {
-        print("The file doesn't contain the opening level `---` slice.\n");
-        return;
+        print("The file{%} doesn't contain the opening level `---` slice.\n", filename);
+        return .{}, 0;
     }
     lines = array_view(lines, 1);
     dataa: Data;
+    data_idx: s64 = -1;
     for lines {
         if it == "---" {
+            data_idx = it_index + 1;
             break;
         }
         parse_lines(it, *dataa);
     }
-    print("Data: % \n", dataa);
+    content: string;
+    for data_idx..lines.count - 1 {
+        content = tprint("%%\n", content, lines[it]);
+    }
+    dataa.desc_cont = content;
+    return dataa, 1;
 }
 
 parse_lines :: (s: string, dataa: *Data) {
@@ -74,7 +87,7 @@ parse_lines :: (s: string, dataa: *Data) {
         } else if compare_nocase(fields[0], "uncompleted") == 0 {
             dataa.status = .TASK_UNCOMPLETED;
         } else {
-            print("Unknown Status [%],defaulting to uncompleted. \n", fields[0]);
+            print("Unknown Status: [%], defaulting to uncompleted. \n", fields[0]);
         }
     }
     if type == .TITLE {
@@ -82,5 +95,4 @@ parse_lines :: (s: string, dataa: *Data) {
         defer free(s);
         dataa.title = s;
     }
-
 }

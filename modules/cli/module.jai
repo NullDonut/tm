@@ -77,13 +77,6 @@ cli_handler :: () {
         return;
     }
 
-    // Tasks Find root
-    if !task_find_root() {
-        print("[Error] No tasks folder found. Run 'tm init' first.\n");
-        exit(1);
-    }
-    task_load();
-
     // Init Command
     if cli.command == .INIT {
         if is_directory("tasks") {
@@ -98,6 +91,14 @@ cli_handler :: () {
         print("Initialized empty task folder in ./tasks \n");
         print("\n");
     }
+
+    // Tasks Find root
+    if !task_find_root() {
+        print("[Error] No tasks folder found. Run 'tm init' first.\n");
+        exit(1);
+    }
+    task_load();
+
     if cli.command == .ADD {
         for cli.add.title {
             id := task_new_id();
