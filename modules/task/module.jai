@@ -173,9 +173,12 @@ task_toggle :: (s: string) {
         id := task_array[ft.idx].id;
         path := tprint("%/%/main.md", TASKS_ROOT, id);
         data, _ := parse_file(path);
-        task_remove(id);
+        task_remove(id, show_logs = false);
         new_status: Task_Status = ifx data.status == .TASK_UNCOMPLETED then .TASK_COMPLETED else .TASK_UNCOMPLETED;
         task_add(id, task_array[ft.idx].content, new_status, data.desc_cont);
+        print("[");
+        print_color("%", id, color = .GREEN);
+        print("] % -> % \n", task_status_to_string(data.status), task_status_to_string(new_status));
     }
 }
 
