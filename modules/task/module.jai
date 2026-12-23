@@ -89,7 +89,7 @@ task_edit :: (id: string) {
         path := tprint("%/%/main.md", TASKS_ROOT, id);
         data, _ := parse_file(path);
         task_remove(id);
-        task_add(id, buf, data.status);
+        task_add(id, buf, data.status, data.desc_cont);
 
     } else if (ft.status == .AMBIGUOS) {
         print("Multiple elements found from the prefix.\n");
@@ -102,12 +102,17 @@ task_edit :: (id: string) {
     }
 }
 
-task_add :: (id: string, title: string, status: Task_Status = Task_Status.TASK_UNCOMPLETED) -> bool {
+task_add :: (id: string, title: string, status: Task_Status = Task_Status.TASK_UNCOMPLETED, desc: string = "") -> bool {
     folder := tprint("%/%", TASKS_ROOT, id);
     if !make_directory_if_it_does_not_exist(folder) return false;
     main_file := tprint("%/main.md", folder);
     status_string := task_status_to_string(status); // String to add
-    content := tprint("---\nTITLE: %\nSTATUS: %\n---\nAdd stuff here\n", title, status_string);
+    content: string;
+    if desc == "" {
+        content = tprint("---\nTITLE: %\nSTATUS: %\n---\nAdd stuff here\n", title, status_string);
+    } else {
+        content = tprint("---\nTITLE: %\nSTATUS: %\n---\n%", title, status_string, desc);
+    }
     if !write_entire_file(main_file, content) return false;
     array_add(*task_array, Task.{ id, title, status });
     print("%\n", main_file);
@@ -143,8 +148,14 @@ task_show :: (s: string) {
     ft: Find_Result = task_find(s);
     if (ft.status == .FOUND) {
         ele: Task = task_array[ft.idx];
-        print("Task: %\n", ele.content);
+        file_path := tprint("%/%/main.md", TASKS_ROOT, ele.id);
+        data, _ := parse_file(file_path);
+        print("Task: %\n", data.title);
         print("ID: %\n", ele.id);
+        print("Status: %\n", data.status);
+        print("FilePath: %\n", file_path);
+        print("---\n");
+        print("%\n", data.desc_cont);
     } else if (ft.status == .AMBIGUOS) {
         print("Multiple elements found from the prefix.\n");
         for ft.idx_possibles {
@@ -153,6 +164,18 @@ task_show :: (s: string) {
         print("Please use more accurate prefix\n");
     } else {
         print("Not found\n");
+    }
+}
+
+task_toggle :: (s: string) {
+    ft: Find_Result = task_find(s);
+    if (ft.status == .FOUND) {
+        id := task_array[ft.idx].id;
+        path := tprint("%/%/main.md", TASKS_ROOT, id);
+        data, _ := parse_file(path);
+        task_remove(id);
+        new_status: Task_Status = ifx data.status == .TASK_UNCOMPLETED then .TASK_COMPLETED else .TASK_UNCOMPLETED;
+        task_add(id, task_array[ft.idx].content, new_status, data.desc_cont);
     }
 }
 

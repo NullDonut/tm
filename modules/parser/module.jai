@@ -3,6 +3,7 @@
 #import "String";
 #import "POSIX";
 #import "task";
+#import "Basic";
 
 Heading_Types :: enum {
     TITLE;
@@ -26,11 +27,16 @@ parse_file :: (filename: string) -> Data, int {
     if (!ok) {
         print("Failed to open file for parsing");
     }
-    data := read_entire_file(fp);
+    data, read_ok := read_entire_file(fp);
+    if !read_ok {
+        print("ERROR: Could read the file [%s]\n", filename);
+        return .{}, 0;
+    }
     data = trim(data);
     lines := split(data, #char "\n");
     if lines[0] != "---" {
-        print("The file{%} doesn't contain the opening level `---` slice.\n", filename);
+        print("The file {%} doesn't contain the opening level `---` slice.\n", filename);
+        print("The current first line is : {%}\n", lines[0]);
         return .{}, 0;
     }
     lines = array_view(lines, 1);
