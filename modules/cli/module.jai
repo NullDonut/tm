@@ -22,6 +22,10 @@ Show :: struct {
     id: string; @positional
 }
 
+Toggle :: struct {
+    id: string; @positional
+}
+
 Edit :: struct {
     id: string; @positional
 }
@@ -33,6 +37,7 @@ Command :: enum {
     DELETE;
     HELP;
     EDIT;
+    TOGGLE;
     INIT;
 }
 
@@ -45,16 +50,18 @@ Cli :: struct {
     edit: Edit; @subcommand
     delete: Delete; @subcommand
     help: Help; @subcommand
+    toggle: Toggle; @subcommand
 }
 
 HELP :: Args.Help(Cli).{
     init = Args.Help(Init).{ about = "Init command" },
-    add = Args.Help(Add).{ about = "Add a task", title = "titles of task" },
+    add = Args.Help(Add).{ about = "Add a task", title = "title(s) of task to be added" },
     list = Args.Help(List).{ about = "List tasks" },
-    show = Args.Help(Show).{ about = "Show tasks", id = "ID" },
-    delete = Args.Help(Delete).{ about = "Delete tasks", id = "ID" },
+    show = Args.Help(Show).{ about = "Show tasks", id = "ID exact/prefix" },
+    delete = Args.Help(Delete).{ about = "Delete tasks", id = "ID exsct/prefix" },
     help = Args.Help(Help).{ about = "Help command" },
-    edit = Args.Help(Edit).{ about = "Edit command.", id = "ID" }
+    edit = Args.Help(Edit).{ about = "Edit command.", id = "ID exact/prefix" },
+    toggle = Args.Help(Toggle).{ about = "Toggle the status.", id = "ID exact/prefix" }
 }
 
 cli_handler :: () {
@@ -142,6 +149,15 @@ cli_handler :: () {
         }
         cmd_info("%\n", "Edit mode");
         task_edit(id);
+    }
+    if cli.command == Command.TOGGLE {
+        id: string = cli.toggle.id;
+        if id == "" {
+            print("ERROR: Less arguments given. \n");
+            return;
+        }
+        cmd_info("% \n", "Toggle mode.");
+        task_toggle(id);
     }
 }
 
