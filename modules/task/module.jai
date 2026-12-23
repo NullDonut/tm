@@ -6,7 +6,6 @@
 #import "File_Utilities";
 #import "Print_Color";
 #import "parser";
-#import "Extensions/Http";
 
 // Structs and Enums
 Task_Status :: enum {
@@ -107,10 +106,7 @@ task_add :: (id: string, title: string, status: Task_Status = Task_Status.TASK_U
     folder := tprint("%/%", TASKS_ROOT, id);
     if !make_directory_if_it_does_not_exist(folder) return false;
     main_file := tprint("%/main.md", folder);
-    status_string := "UNCOMPLETED"; // String to add
-    if status == Task_Status.TASK_COMPLETED {
-        status_string = "COMPLETED";
-    }
+    status_string := task_status_to_string(status); // String to add
     content := tprint("---\nTITLE: %\nSTATUS: %\n---\nAdd stuff here\n", title, status_string);
     if !write_entire_file(main_file, content) return false;
     array_add(*task_array, Task.{ id, title, status });
@@ -197,7 +193,7 @@ task_list :: () {
 task_individual_list :: (it: int, color_count: int) {
     ele: Task;
     ele = task_array[it];
-    SPACES := 20;
+    SPACES := 10;
     SPACES -= ele.id.count;
     print("[");
     cc := min(color_count, ele.id.count);
@@ -206,10 +202,11 @@ task_individual_list :: (it: int, color_count: int) {
     print_color("%", coloured_slice, color = .GREEN, style = .BOLD);
     print("%", uncoloured_slice);
     print("]");
+    print(" [%]", task_status_to_string(ele.status));
     for 0..SPACES - 1 {
         print(" ");
     }
-    print("%\n", ele.content /** , task_status_to_string(ele.status)**/); // Will be implemented in future
+    print("%\n", ele.content); // Will be implemented in future
 
 }
 
@@ -217,7 +214,7 @@ task_status_to_string :: (status: Task_Status) -> string {
     if status == .TASK_COMPLETED {
         return "Completed";
     } else {
-        return "Pending";
+        return "Uncompleted";
     }
 }
 
