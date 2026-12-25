@@ -9,7 +9,9 @@ Add :: struct {
     title: [..] string; @positional
 }
 
-List :: struct {}
+List :: struct {
+    available: bool; @short=a
+}
 
 Delete :: struct {
     id: string; @positional
@@ -56,11 +58,11 @@ Cli :: struct {
 HELP :: Args.Help(Cli).{
     init = Args.Help(Init).{ about = "Init command" },
     add = Args.Help(Add).{ about = "Add a task", title = "title(s) of task to be added" },
-    list = Args.Help(List).{ about = "List tasks" },
+    list = Args.Help(List).{ about = "List tasks", available = "List only available task(s)" },
     show = Args.Help(Show).{ about = "Show tasks", id = "ID exact/prefix" },
     delete = Args.Help(Delete).{ about = "Delete tasks", id = "ID exsct/prefix" },
     help = Args.Help(Help).{ about = "Help command" },
-    edit = Args.Help(Edit).{ about = "Edit command.", id = "ID exact/prefix" },
+    edit = Args.Help(Edit).{ about = "Edit command", id = "ID exact/prefix" },
     toggle = Args.Help(Toggle).{ about = "Toggle the status.", id = "ID exact/prefix" }
 }
 
@@ -77,10 +79,6 @@ cli_handler :: () {
             return;
         }
         Args.report(error);
-        return;
-    }
-    if cli.command == .HELP {
-        print("%", Args.help_text(Cli, HELP));
         return;
     }
 
