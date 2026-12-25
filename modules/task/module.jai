@@ -87,8 +87,11 @@ task_edit :: (id: string) {
         // Change stuff
         if !buf return; // Empty input nothing to change
         path := tprint("%/%/main.md", TASKS_ROOT, id);
-        data, _ := parse_file(path);
-        task_remove(id);
+        data, parsed := parse_file(path);
+        if !parsed {
+            print("ERROR: Unable to parse/edit the file[%s].\n", path);
+        }
+        task_remove(id, false);
         task_add(id, buf, data.status, data.desc_cont);
 
     } else if (ft.status == .AMBIGUOS) {
@@ -172,7 +175,11 @@ task_toggle :: (s: string) {
     if (ft.status == .FOUND) {
         id := task_array[ft.idx].id;
         path := tprint("%/%/main.md", TASKS_ROOT, id);
-        data, _ := parse_file(path);
+        data, ok := parse_file(path);
+        if !ok {
+            print("ERROR: Unable to toggle/edit the file[%s].\n", path);
+            exit(1);
+        }
         task_remove(id, show_logs = false);
         new_status: Task_Status = ifx data.status == .TASK_UNCOMPLETED then .TASK_COMPLETED else .TASK_UNCOMPLETED;
         task_add(id, task_array[ft.idx].content, new_status, data.desc_cont);
