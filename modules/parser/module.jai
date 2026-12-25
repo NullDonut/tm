@@ -12,7 +12,7 @@ Heading_Types :: enum {
 
 Data :: struct {
     title: string;
-    status: Task_Status;
+    status: Task_Status = .TASK_UNCOMPLETED;
     desc_cont: string;
 }
 
@@ -48,6 +48,10 @@ parse_file :: (filename: string) -> Data, int {
             break;
         }
         parse_lines(it, *dataa);
+    }
+    if data_idx == -1 {
+        print("ERROR: Missing closing --- in %\n", filename);
+        return .{}, 0;
     }
     content: string;
     for data_idx..lines.count - 1 {

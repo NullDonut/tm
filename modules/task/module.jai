@@ -6,7 +6,6 @@
 #import "File_Utilities";
 #import "Print_Color";
 #import "parser";
-#import "Extensions/Postgres";
 
 // Structs and Enums
 Task_Status :: enum {
@@ -90,8 +89,8 @@ task_edit :: (id: string) {
     data, parsed := parse_file(path);
     if !parsed {
         print("ERROR: Unable to parse/edit the file[%s].\n", path);
+        exit(1);
     }
-    task_remove(id, false);
     task_add(id, buf, data.status, data.desc_cont);
 
 }
@@ -160,7 +159,6 @@ task_toggle :: (s: string) {
         print("ERROR: Unable to toggle/edit the file[%s].\n", path);
         exit(1);
     }
-    task_remove(id, show_logs = false);
     new_status: Task_Status = ifx data.status == .TASK_UNCOMPLETED then .TASK_COMPLETED else .TASK_UNCOMPLETED;
     task_add(id, task_array[idx].content, new_status, data.desc_cont);
     print("[");

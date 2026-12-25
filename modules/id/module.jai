@@ -3,7 +3,6 @@
 #import "POSIX";
 Posix :: #import "POSIX";
 #import "Random";
-#import "Extensions/Io";
 
 // Time function could be used later on
 
