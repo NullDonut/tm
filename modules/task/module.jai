@@ -6,6 +6,7 @@
 #import "File_Utilities";
 #import "Print_Color";
 #import "parser";
+#import "Extensions/Postgres";
 
 // Structs and Enums
 Task_Status :: enum {
@@ -59,50 +60,40 @@ task_new_id :: () -> string {
 }
 
 task_edit :: (id: string) {
-    ft: Find_Result = task_find(id);
-    if (ft.status == .FOUND) {
-        ele: Task = task_array[ft.idx];
-        id := ele.id;
-        // print("% \n", filePath);
-        // editor := "nvim";
-        // env := c_getenv("EDITOR");
-        // if env == null {
-        //     editor = to_string(env);
-        // }
-        // print("% \n", to_string(env));
-        // command := tprint("% %", editor, filePath);
-        // status := system(temp_c_string(command));
-        // print("Editor Status: %", status);
+    idx := task_resolve(id);
+    ele: Task = task_array[idx];
+    id := ele.id;
+    // print("% \n", filePath);
+    // editor := "nvim";
+    // env := c_getenv("EDITOR");
+    // if env == null {
+    //     editor = to_string(env);
+    // }
+    // print("% \n", to_string(env));
+    // command := tprint("% %", editor, filePath);
+    // status := system(temp_c_string(command));
+    // print("Editor Status: %", status);
 
-        buffer: [256] u8;
-        print("Enter the new update.\n\n");
-        print("> ");
-        buf, ok := cus_read_line(buffer);
-        if !ok {
-            return;
-        }
-        cmd_info("New Info: % \n", buf);
-        print("\n");
-
-        // Change stuff
-        if !buf return; // Empty input nothing to change
-        path := tprint("%/%/main.md", TASKS_ROOT, id);
-        data, parsed := parse_file(path);
-        if !parsed {
-            print("ERROR: Unable to parse/edit the file[%s].\n", path);
-        }
-        task_remove(id, false);
-        task_add(id, buf, data.status, data.desc_cont);
-
-    } else if (ft.status == .AMBIGUOS) {
-        print("Multiple elements found from the prefix.\n");
-        for ft.idx_possibles {
-            task_individual_list(it, ft.common_chars_count);
-        }
-        print("Please use more accurate prefix\n");
-    } else {
-        print("Not found\n");
+    buffer: [256] u8;
+    print("Enter the new update.\n\n");
+    print("> ");
+    buf, ok := cus_read_line(buffer);
+    if !ok {
+        return;
     }
+    cmd_info("New Info: % \n", buf);
+    print("\n");
+
+    // Change stuff
+    if !buf return; // Empty input nothing to change
+    path := tprint("%/%/main.md", TASKS_ROOT, id);
+    data, parsed := parse_file(path);
+    if !parsed {
+        print("ERROR: Unable to parse/edit the file[%s].\n", path);
+    }
+    task_remove(id, false);
+    task_add(id, buf, data.status, data.desc_cont);
+
 }
 
 task_add :: (id: string, title: string, status: Task_Status = Task_Status.TASK_UNCOMPLETED, desc: string = "") -> bool {
@@ -148,67 +139,45 @@ task_find :: (input_id: string) -> Find_Result {
 }
 
 task_show :: (s: string) {
-    ft: Find_Result = task_find(s);
-    if (ft.status == .FOUND) {
-        ele: Task = task_array[ft.idx];
-        file_path := tprint("%/%/main.md", TASKS_ROOT, ele.id);
-        data, _ := parse_file(file_path);
-        print("Task: %\n", data.title);
-        print("ID: %\n", ele.id);
-        print("Status: %\n", data.status);
-        print("FilePath: %\n", file_path);
-        print("---\n");
-        print("%\n", data.desc_cont);
-    } else if (ft.status == .AMBIGUOS) {
-        print("Multiple elements found from the prefix.\n");
-        for ft.idx_possibles {
-            task_individual_list(it, ft.common_chars_count);
-        }
-        print("Please use more accurate prefix\n");
-    } else {
-        print("Not found\n");
-    }
+    idx := task_resolve(s);
+    ele: Task = task_array[idx];
+    file_path := tprint("%/%/main.md", TASKS_ROOT, ele.id);
+    data, _ := parse_file(file_path);
+    print("Task: %\n", data.title);
+    print("ID: %\n", ele.id);
+    print("Status: %\n", data.status);
+    print("FilePath: %\n", file_path);
+    print("---\n");
+    print("%\n", data.desc_cont);
 }
 
 task_toggle :: (s: string) {
-    ft: Find_Result = task_find(s);
-    if (ft.status == .FOUND) {
-        id := task_array[ft.idx].id;
-        path := tprint("%/%/main.md", TASKS_ROOT, id);
-        data, ok := parse_file(path);
-        if !ok {
-            print("ERROR: Unable to toggle/edit the file[%s].\n", path);
-            exit(1);
-        }
-        task_remove(id, show_logs = false);
-        new_status: Task_Status = ifx data.status == .TASK_UNCOMPLETED then .TASK_COMPLETED else .TASK_UNCOMPLETED;
-        task_add(id, task_array[ft.idx].content, new_status, data.desc_cont);
-        print("[");
-        print_color("%", id, color = .GREEN);
-        print("] % -> % \n", task_status_to_string(data.status), task_status_to_string(new_status));
+    idx := task_resolve(s);
+    id := task_array[idx].id;
+    path := tprint("%/%/main.md", TASKS_ROOT, id);
+    data, ok := parse_file(path);
+    if !ok {
+        print("ERROR: Unable to toggle/edit the file[%s].\n", path);
+        exit(1);
     }
+    task_remove(id, show_logs = false);
+    new_status: Task_Status = ifx data.status == .TASK_UNCOMPLETED then .TASK_COMPLETED else .TASK_UNCOMPLETED;
+    task_add(id, task_array[idx].content, new_status, data.desc_cont);
+    print("[");
+    print_color("%", id, color = .GREEN);
+    print("] % -> % \n", task_status_to_string(data.status), task_status_to_string(new_status));
 }
 
 task_remove :: (s: string, show_logs: bool = true) {
-    ft: Find_Result = task_find(s);
-    if (ft.status == .FOUND) {
-        id := task_array[ft.idx].id;
-        folder_name := tprint("%/%", TASKS_ROOT, id);
-        if !delete_directory_tree(folder_name) {
-            print("[ERROR] Could not delete %\n", folder_name);
-            exit(1);
-        }
-        if (show_logs) {
-            print("Successfully deleted item with id: % \n", id);
-        }
-    } else if (ft.status == .AMBIGUOS) {
-        print("Multiple elements found from the prefix.\n");
-        for ft.idx_possibles {
-            task_individual_list(it, ft.common_chars_count);
-        }
-        print("Please use more accurate prefix\n");
-    } else {
-        print("Not found\n");
+    idx: = task_resolve(s);
+    id := task_array[idx].id;
+    folder_name := tprint("%/%", TASKS_ROOT, id);
+    if !delete_directory_tree(folder_name) {
+        print("[ERROR] Could not delete %\n", folder_name);
+        exit(1);
+    }
+    if (show_logs) {
+        print("Successfully deleted item with id: % \n", id);
     }
 }
 
@@ -277,4 +246,21 @@ task_load :: () {
         array_add(*task_array, Task.{ it, data.title, data.status });
     }
     cmd_info("Loaded tasks folders successfully.\n");
+}
+
+task_resolve :: (input: string) -> s64 {
+    ft := task_find(input);
+    if ft.status == .FOUND return ft.idx;
+
+    if ft.status == .AMBIGUOS {
+        print("Multiple elements found from the prefix.\n");
+        for ft.idx_possibles {
+            task_individual_list(it, ft.common_chars_count);
+        }
+        print("Please use more accurate prefix\n");
+    } else {
+        print("Not found");
+    }
+    exit(1);
+    return -1;
 }
