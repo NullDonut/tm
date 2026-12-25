@@ -18,9 +18,11 @@ project/
 
 * Filename is a randomly generated, permanent ID (a-z and 0-9).
 
-* Task file is just themd file md title. (TBD)
+* Task file is just themd file md title. 
 ```
-# Title
+---
+TITLE: <task-title>
+STATUS: <Completed/Uncompleted>
 
 --- //End of parsed section content after will not be parsed and serve as user defined description.
 <Description user defined>
@@ -42,12 +44,16 @@ project/
 ### 3\. CLI commands
 
 ```bash
-jt add Fix compiler
-jt list
-jt show a7f2
-jt edit a7f
-jt remove a7f
-jt help
+tm add "Fix compiler"
+tm add "Meoww" "meowww" # Multiple tasks allowed
+tm add -h # Help command for each subcommand
+tm list
+tm list -a # List available tasks
+tm show a7f2
+tm edit a7f
+tm toggle a7f #Toggle the status
+tm delete 7f
+tm help
 ```
 
 (Not implemented TBD) `jt edit` opens the task using `$EDITOR`.
@@ -56,15 +62,14 @@ jt help
 
 * Find `tasks` in the current directory or parent directories.
 * Store tasks inside `tasks/`.
-* All tasks are stored in `task/hex-id/task.md`
+* All tasks are stored in `task/hex-id/main.md`
 
 ### Future addition 
-* A proper markdown parser for tags ,due dates and stuff.
+* A proper markdown parser for tags ,due dates and stuff. {done}
+* Tags
 
-
-No tags, priorities, descriptions, statuses, due dates, databases, sync or TUI.
+No tags, priorities, due dates, databases, sync or TUI.
 All other files are ignored or act description for user.
-For now md file will only contain the task until I create a markdown parser.
 
 
 Core principle: Keep each task as a normal file. JTask should manage those files, not hide them behind a complicated storage system.

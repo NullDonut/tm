@@ -27,7 +27,8 @@ tm add Fix compiler
 tm list
 tm show a7f2
 tm edit a7f
-tm remove a7f
+tm delete a7f
+tm toggle a7g45e
 tm help
 
 ```
@@ -72,8 +73,8 @@ tm help
 
 Download the binary for your system from the [releases page](https://github.com/Nulldonut/tm/releases), then:
 ```bash
-chmod +x tm-v0.0.3-linux-x86_64
-mv tm-v0.0.3-linux-x86_64 ~/.local/bin/tm
+chmod +x tm-v0.0.4-linux-x86_64
+mv tm-v0.0.4-linux-x86_64 ~/.local/bin/tm
 ```
 
 ### Getting started
@@ -84,6 +85,8 @@ tm init            # creates ./tasks
 tm add "Fix compiler"
 tm list
 ```
+
+Read [semantics.md](https://github.com/NullDonut/tm/blob/main/semantics.md) for all command list and how it works
 
 ### Uninstall
 
