@@ -75,10 +75,14 @@ cli_handler :: () {
             return;
         }
         if error.kind == .HELP {
-            print("%", Args.help_text(Cli, HELP));
+            print("%", error.text);
             return;
         }
         Args.report(error);
+        exit(2);
+    }
+    if cli.command == .HELP {
+        print("%", Args.help_text(Cli, HELP));
         return;
     }
 
@@ -128,7 +132,7 @@ cli_handler :: () {
     }
     if cli.command == .LIST {
         cmd_info("%\n\n", "List mode");
-        task_list();
+        task_list(cli.list.available);
     }
     if cli.command == Command.DELETE {
         id: string = cli.delete.id;

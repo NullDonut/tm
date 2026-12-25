@@ -205,14 +205,17 @@ task_remove :: (s: string, show_logs: bool = true) {
     }
 }
 
-task_list :: () {
+task_list :: (available_only := false) {
     count := task_array.count;
-    if (count == 0) {
+    ele_count := 0;
+    for 0..count - 1 {
+        if available_only && task_array[it].status == .TASK_COMPLETED continue;
+        task_individual_list(it, task_array[it].id.count);
+        ele_count += 1;
+    }
+    if (ele_count == 0) {
         print("No tasks found.\n");
         return;
-    }
-    for 0..count - 1 {
-        task_individual_list(it, task_array[it].id.count);
     }
 }
 
