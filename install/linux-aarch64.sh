@@ -3,8 +3,8 @@
 set -eu
 
 REPO="Nulldonut/tm"
-VERSION="v0.0.3"
-ASSET="tm-v0.0.3-linux-arm64"
+VERSION="v0.0.4"
+ASSET="tm-v0.0.4-linux-arm64"
 BINARY="tm"
 INSTALL_DIR="$HOME/.local/bin"
 
